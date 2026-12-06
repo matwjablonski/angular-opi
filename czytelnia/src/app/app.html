@@ -1,0 +1,18 @@
+<header>
+  <h1>Czytelnia</h1>
+  <nav aria-label="Główna nawigacja">
+    <button type="button" (click)="view.set('catalog')">Katalog</button>
+    <button type="button" (click)="view.set('shelf')">Moja półka</button>
+  </nav>
+</header>
+
+<main>
+  @if (view() === 'catalog') {
+    <app-catalog-view (selected)="openBook($event)" />
+  } @else if (view() === 'detail') {
+    <button type="button" (click)="view.set('catalog')">Wróć do katalogu</button>
+    <app-detail-view [book]="selectedBook()" />
+  } @else {
+    <app-shelf-view />
+  }
+</main>

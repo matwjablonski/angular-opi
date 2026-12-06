@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <title>Czytelnia — laboratorium SSR</title>
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body>
+    <app-root></app-root>
+    <script>
+      // Tylko wariant dydaktyczny: symulacja widgetu zmieniającego DOM przed hydratacją.
+      if (new URLSearchParams(location.search).get('case') === 'broken-dom') {
+        const heading = document.getElementById('ssr-demo-book-title');
+        if (heading) {
+          const extra = document.createElement('span');
+          extra.textContent = 'Dodatkowy element wstawiony przed hydratacją';
+          heading.before(extra);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+:host { display: block; max-width: 62rem; margin: 0 auto; padding: 1.5rem; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+nav { display: flex; gap: .5rem; }
+button { cursor: pointer; margin: .25rem; padding: .5rem .75rem; }
+li { margin-block: .75rem; }
