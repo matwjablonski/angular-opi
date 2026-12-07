@@ -9,7 +9,9 @@ describe('Czytelnia starter', () => {
       providers: [{ provide: BOOKS_REPOSITORY, useClass: SeedBooksRepository }],
     }).compileComponents();
     const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise(resolve => setTimeout(resolve, 270));
+    await fixture.whenStable();
     expect(fixture.nativeElement.querySelectorAll('app-catalog-view li').length).toBe(8);
     fixture.nativeElement.querySelector('app-catalog-view li button').click();
     fixture.detectChanges();
