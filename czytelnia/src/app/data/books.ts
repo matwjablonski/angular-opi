@@ -1,4 +1,4 @@
-import type { Book } from '../app';
+import type { Book } from '../shared/book';
 
 export const seedBooks: Book[] = [
   {

@@ -5,7 +5,7 @@ import {
   catchError, concat, debounceTime, map, of, startWith, Subject, switchMap, tap, timer,
   type Observable,
 } from 'rxjs';
-import type { Book } from '../app';
+import type { Book } from '../shared/book';
 
 type SearchRequest = { query: string; delay?: number; fail?: boolean };
 type SearchState =

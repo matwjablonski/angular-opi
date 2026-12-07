@@ -1,22 +1,23 @@
-import { Component, output, signal } from '@angular/core';
-import { Book } from '../app';
-import { seedBooks } from '../data/books';
+import { Component, inject, output, signal } from '@angular/core';
+import type { Book } from '../shared/book';
+import { BookCard } from './book-card';
+import { BOOKS_REPOSITORY } from '../data/books-repository';
 
 @Component({
   selector: 'app-catalog-view',
+  imports: [BookCard],
   template: `
     <h2>Katalog</h2>
     <ul>
       @for (book of books(); track $index) {
         <li>
-          <strong>{{ book.title }}</strong> — {{ book.author }}
-          <button type="button" (click)="selected.emit(book)">Szczegóły</button>
+          <app-book-card [book]="book" (selected)="selected.emit($event)" />
         </li>
       }
     </ul>
   `,
 })
 export class CatalogView {
-  readonly books = signal<Book[]>(seedBooks);
+  readonly books = signal(inject(BOOKS_REPOSITORY).list());
   readonly selected = output<Book>();
 }

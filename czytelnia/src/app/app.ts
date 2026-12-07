@@ -3,15 +3,7 @@ import { CatalogView } from './catalog/catalog-view';
 import { DetailView } from './detail/detail-view';
 import { ShelfView } from './shelf/shelf-view';
 
-export interface Book {
-  id: string;
-  title: string;
-  author: string;
-  category: string;
-  year: number;
-  description: string;
-}
-
+import type { Book } from './shared/book';
 type View = 'catalog' | 'detail' | 'shelf';
 
 @Component({

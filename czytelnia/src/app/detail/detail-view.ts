@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Book } from '../app';
+import type { Book } from '../shared/book';
 
 @Component({
   selector: 'app-detail-view',

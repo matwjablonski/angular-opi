@@ -3,7 +3,7 @@ import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
-import type { Book } from '../app';
+import type { Book } from '../shared/book';
 import { Reviews } from './reviews';
 
 @Component({

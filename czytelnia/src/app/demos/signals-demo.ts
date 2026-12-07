@@ -1,5 +1,5 @@
 import { Component, computed, linkedSignal, signal } from '@angular/core';
-import type { Book } from '../app';
+import type { Book } from '../shared/book';
 import { seedBooks } from '../data/books';
 
 @Component({
