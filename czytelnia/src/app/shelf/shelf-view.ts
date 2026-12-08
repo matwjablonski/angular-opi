@@ -8,7 +8,13 @@ import { ShelfStore } from './shelf-store';
     <h2>Moja półka</h2>
     <ul>
       @for (item of items(); track item.bookId) {
-        <li>{{ titles.get(item.bookId) ?? item.bookId }} — {{ item.status }}</li>
+        @let title = titles.get(item.bookId) ?? item.bookId;
+        <li>
+          {{ title }} — {{ item.status }}
+          <button type="button" [attr.aria-label]="'Usuń z półki: ' + title" (click)="remove(item.bookId)">
+            Usuń z półki
+          </button>
+        </li>
       } @empty { <li>Półka jest pusta.</li> }
     </ul>
     <p>Do przeczytania: {{ counts().planned }} · Czytam: {{ counts().reading }} · Przeczytane: {{ counts().done }}</p>
@@ -23,4 +29,8 @@ export class ShelfView {
     for (const item of this.items()) counts[item.status]++;
     return counts;
   });
+
+  remove(bookId: string): void {
+    this.#shelf.remove(bookId);
+  }
 }

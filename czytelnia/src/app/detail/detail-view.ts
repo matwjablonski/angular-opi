@@ -1,17 +1,37 @@
 import { Component, inject, input } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, type ValidatorFn } from '@angular/forms';
 import { ShelfStore, type Status } from '../shelf/shelf-store';
 import type { Book } from '../shared/book';
 
+export const dateRange: ValidatorFn = group => {
+  const start = group.get('startedOn')?.value as string | undefined;
+  const end = group.get('targetOn')?.value as string | undefined;
+  return start && end && end < start ? { invalidRange: true } : null;
+};
+
 @Component({
   selector: 'app-detail-view',
+  imports: [ReactiveFormsModule],
   template: `
     @if (book(); as selected) {
       <h2>{{ selected.title }}</h2>
       <p>{{ selected.author }} · {{ selected.year }}</p>
       <p>{{ selected.description }}</p>
-      <button type="button" (click)="setStatus(selected.id, 'planned')">Do przeczytania</button>
-      <button type="button" (click)="setStatus(selected.id, 'reading')">Czytam</button>
-      <button type="button" (click)="setStatus(selected.id, 'done')">Przeczytana</button>
+      <form [formGroup]="form" (ngSubmit)="save(selected.id)">
+        <label>Status
+          <select formControlName="status">
+            <option value="planned">Do przeczytania</option>
+            <option value="reading">Czytam</option>
+            <option value="done">Przeczytana</option>
+          </select>
+        </label>
+        <label>Data rozpoczęcia <input type="date" formControlName="startedOn" /></label>
+        <label>Data końca <input type="date" formControlName="targetOn" /></label>
+        @if (form.hasError('invalidRange')) {
+          <p role="alert">Data końca nie może być wcześniejsza od rozpoczęcia.</p>
+        }
+        <button type="submit">Zapisz plan</button>
+      </form>
     } @else {
       <p>Nie znaleziono książki.</p>
     }
@@ -21,10 +41,25 @@ export class DetailView {
   readonly book = input<Book>();
   readonly #shelf = inject(ShelfStore);
 
-  setStatus(bookId: string, status: Status): void {
-    const saved = this.#shelf.items()[bookId];
-    this.#shelf.setPlan({
-      bookId, status, startedOn: saved?.startedOn ?? null, targetOn: saved?.targetOn ?? null,
+  readonly form = new FormGroup({
+    status: new FormControl<Status>('planned', { nonNullable: true }),
+    startedOn: new FormControl('', { nonNullable: true }),
+    targetOn: new FormControl('', { nonNullable: true }),
+  }, { validators: [dateRange] });
+
+  ngOnChanges(): void {
+    const book = this.book();
+    const saved = book && this.#shelf.items()[book.id];
+    this.form.reset({
+      status: saved?.status ?? 'planned',
+      startedOn: saved?.startedOn ?? '',
+      targetOn: saved?.targetOn ?? '',
     });
+  }
+
+  save(bookId: string): void {
+    if (!this.form.valid) return;
+    const { status, startedOn, targetOn } = this.form.getRawValue();
+    this.#shelf.setPlan({ bookId, status, startedOn: startedOn || null, targetOn: targetOn || null });
   }
 }

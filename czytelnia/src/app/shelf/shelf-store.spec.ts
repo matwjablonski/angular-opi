@@ -21,3 +21,19 @@ describe('zakres półki', () => {
     expect(second.store.items()['b1']?.status).toBe('reading');
   });
 });
+
+describe('usuwanie z półki', () => {
+  it('usuwa tylko wskazaną książkę i nie narusza pozostałych', () => {
+    const store = TestBed.inject(ShelfStore);
+    const kept = { bookId: 'b2', status: 'done' as const, startedOn: '2026-01-01', targetOn: '2026-02-01' };
+    store.setPlan({ bookId: 'b1', status: 'reading', startedOn: null, targetOn: null });
+    store.setPlan(kept);
+    store.setPlan({ bookId: 'b3', status: 'planned', startedOn: null, targetOn: null });
+
+    store.remove('b1');
+
+    expect(Object.keys(store.items()).sort()).toEqual(['b2', 'b3']);
+    expect(store.items()['b2']).toEqual(kept);
+    expect(store.items()['b3']?.status).toBe('planned');
+  });
+});

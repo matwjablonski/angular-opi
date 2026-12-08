@@ -17,5 +17,11 @@ export const ShelfStore = signalStore(
     setPlan(plan: ShelfItem): void {
       patchState(store, ({ items }) => ({ items: { ...items, [plan.bookId]: plan } }));
     },
+    remove(bookId: string): void {
+      patchState(store, ({ items }) => {
+        const { [bookId]: _removed, ...rest } = items;
+        return { items: rest };
+      });
+    },
   })),
 );
