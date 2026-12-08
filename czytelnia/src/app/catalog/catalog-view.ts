@@ -1,22 +1,22 @@
-import { AsyncPipe } from '@angular/common';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { remoteSearch, type SearchState } from './remote-search';
 import { Component, computed, inject, linkedSignal, output, signal } from '@angular/core';
 import type { Book } from '../shared/book';
-import { localSearch, normalize } from './local-search';
+import { localSearch } from './local-search';
 import { BookCard } from './book-card';
 import { BOOKS_REPOSITORY } from '../data/books-repository';
 
 @Component({
   selector: 'app-catalog-view',
-  imports: [BookCard, AsyncPipe],
+  imports: [BookCard],
   template: `
     <h2>Katalog</h2>
     <label>Fraza <input [value]="query()" (input)="query.set($event.target.value)" /></label>
-    @let displayed = (results$ | async) ?? [];
-    <p role="status">Liczba wyników: {{ displayed.length }}</p>
-    <ul>
-      @for (book of displayed; track $index) {
+    @if (state().kind === 'loading') { <p role="status">Szukam…</p> }
+    @else if (state().kind === 'error') { <p role="alert">Nie udało się wyszukać książek.</p> }
+    @else { <p role="status">Liczba wyników: {{ displayed().length }}</p> }
+    <ul [hidden]="state().kind === 'loading' || state().kind === 'error'">
+      @for (book of displayed(); track $index) {
         <li>
           <app-book-card [book]="book" (selected)="selected.emit($event)" />
           <button type="button" (click)="selectedId.set(book.id)">Podgląd</button>
@@ -25,32 +25,40 @@ import { BOOKS_REPOSITORY } from '../data/books-repository';
         <li>Nie ma pasujących książek.</li>
       }
     </ul>
-    @if (visiblePreview(displayed); as book) { <p>Wybrano do podglądu: {{ book.title }}</p> }
+    @if (state().kind !== 'loading' && state().kind !== 'error') {
+      @if (preview(); as book) { <p>Wybrano do podglądu: {{ book.title }}</p> }
+    }
   `,
 })
 export class CatalogView {
   readonly query = signal('');
   readonly repository = inject(BOOKS_REPOSITORY);
   readonly books = signal(this.repository.list());
-  readonly results$ = toObservable(this.query).pipe(
-    map(normalize),
-    debounceTime(250),
-    distinctUntilChanged(),
-    switchMap(query => query ? this.repository.search(query) : of(this.books())),
-  );
-  visiblePreview(books: readonly Book[]) {
-    return books.find(book => book.id === this.selectedId());
-  }
   readonly local = localSearch(this.books, this.query);
-  readonly selectedId = linkedSignal<readonly Book[], string | null>({
-    source: this.local.visibleBooks,
+  readonly state = toSignal(remoteSearch(toObservable(this.query), query => this.repository.search(query)), {
+    initialValue: { kind: 'local' } as SearchState,
+  });
+  readonly displayed = linkedSignal<SearchState, readonly Book[]>({
+    source: this.state,
+    computation: (state, previous) => {
+      if (state.kind === 'ready') return state.books;
+      if (state.kind === 'local') return this.local.visibleBooks();
+      // Stare wiersze pozostają zamontowane, ale nie są pokazywane pod nową frazą.
+      return previous?.value ?? [];
+    },
+  });
+  readonly selectedId = linkedSignal<readonly Book[] | null, string | null>({
+    source: () => {
+      const state = this.state();
+      return state.kind === 'ready' ? state.books : state.kind === 'local' ? this.local.visibleBooks() : null;
+    },
     computation: (books, previous) => {
       const id = previous?.value ?? null;
-      return books.some(book => book.id === id) ? id : null;
+      return books === null || books.some(book => book.id === id) ? id : null;
     },
   });
   readonly preview = computed(() =>
-    this.local.visibleBooks().find(book => book.id === this.selectedId()),
+    this.displayed().find(book => book.id === this.selectedId()),
   );
   readonly selected = output<Book>();
 }
