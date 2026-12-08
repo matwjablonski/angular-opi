@@ -33,7 +33,8 @@ export const dateRange: ValidatorFn = group => {
         <button type="submit">Zapisz plan</button>
       </form>
     } @else {
-      <p>Nie znaleziono książki.</p>
+      <h2>Nie znaleziono książki</h2>
+      <p>Wróć do katalogu i wybierz istniejący tytuł.</p>
     }
   `,
 })

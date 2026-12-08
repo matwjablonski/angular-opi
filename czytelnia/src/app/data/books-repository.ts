@@ -6,6 +6,7 @@ import { seedBooks } from './books';
 
 export interface BooksRepository {
   list(): readonly Book[];
+  getById(id: string): Book | undefined;
   search(query: string): Observable<readonly Book[]>;
 }
 
@@ -14,6 +15,7 @@ export const BOOKS_REPOSITORY = new InjectionToken<BooksRepository>('BooksReposi
 @Injectable()
 export class SeedBooksRepository implements BooksRepository {
   list(): readonly Book[] { return seedBooks; }
+  getById(id: string): Book | undefined { return seedBooks.find(book => book.id === id); }
   search(query: string): Observable<readonly Book[]> {
     const text = query.toLocaleLowerCase('pl');
     return of(seedBooks.filter(book =>

@@ -1,6 +1,8 @@
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { map } from 'rxjs';
 import { remoteSearch, type SearchState } from './remote-search';
-import { Component, computed, inject, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import type { Book } from '../shared/book';
 import { localSearch } from './local-search';
 import { BookCard } from './book-card';
@@ -11,14 +13,14 @@ import { BOOKS_REPOSITORY } from '../data/books-repository';
   imports: [BookCard],
   template: `
     <h2>Katalog</h2>
-    <label>Fraza <input [value]="query()" (input)="query.set($event.target.value)" /></label>
+    <label>Fraza <input [value]="query()" (input)="setQuery($event.target.value)" /></label>
     @if (state().kind === 'loading') { <p role="status">Szukam…</p> }
     @else if (state().kind === 'error') { <p role="alert">Nie udało się wyszukać książek.</p> }
     @else { <p role="status">Liczba wyników: {{ displayed().length }}</p> }
     <ul [hidden]="state().kind === 'loading' || state().kind === 'error'">
       @for (book of displayed(); track $index) {
         <li>
-          <app-book-card [book]="book" (selected)="selected.emit($event)" />
+          <app-book-card [book]="book" />
           <button type="button" (click)="selectedId.set(book.id)">Podgląd</button>
         </li>
       } @empty {
@@ -31,7 +33,17 @@ import { BOOKS_REPOSITORY } from '../data/books-repository';
   `,
 })
 export class CatalogView {
-  readonly query = signal('');
+  readonly #route = inject(ActivatedRoute);
+  readonly #router = inject(Router);
+  readonly query = toSignal(this.#route.queryParamMap.pipe(map(params => params.get('q') ?? '')), {
+    initialValue: this.#route.snapshot.queryParamMap.get('q') ?? '',
+  });
+
+  setQuery(query: string): void {
+    void this.#router.navigate([], {
+      relativeTo: this.#route, queryParams: { q: query || null }, queryParamsHandling: 'merge',
+    });
+  }
   readonly repository = inject(BOOKS_REPOSITORY);
   readonly books = signal(this.repository.list());
   readonly local = localSearch(this.books, this.query);
@@ -60,5 +72,4 @@ export class CatalogView {
   readonly preview = computed(() =>
     this.displayed().find(book => book.id === this.selectedId()),
   );
-  readonly selected = output<Book>();
 }
