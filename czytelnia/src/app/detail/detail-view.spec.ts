@@ -55,4 +55,28 @@ describe('plan czytania w Signal Forms', () => {
     expect(dates[1].value).toBe('');
     expect(status.value).toBe('reading');
   });
+
+  it('nie resetuje edycji tej samej książki po zmianie półki', async () => {
+    await TestBed.configureTestingModule({ imports: [DetailView] }).compileComponents();
+    const shelf = TestBed.inject(ShelfStore);
+    const fixture = TestBed.createComponent(DetailView);
+    fixture.componentRef.setInput('book', seedBooks[0]);
+    await fixture.whenStable();
+
+    const start = fixture.nativeElement.querySelector('input[type="date"]') as HTMLInputElement;
+    start.value = '2026-12-10';
+    start.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.planForm().dirty()).toBe(true);
+
+    shelf.setPlan({ bookId: 'b1', status: 'done', startedOn: null, targetOn: null });
+    await fixture.whenStable();
+    expect(start.value).toBe('2026-12-10');
+    expect(fixture.componentInstance.planForm().dirty()).toBe(true);
+
+    fixture.componentRef.setInput('book', seedBooks[1]);
+    await fixture.whenStable();
+    expect(start.value).toBe('');
+    expect(fixture.componentInstance.planForm().dirty()).toBe(false);
+  });
 });

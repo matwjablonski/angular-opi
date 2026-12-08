@@ -1,23 +1,10 @@
-import { Component, signal } from '@angular/core';
-import { CatalogView } from './catalog/catalog-view';
-import { DetailView } from './detail/detail-view';
-import { ShelfView } from './shelf/shelf-view';
-
-import type { Book } from './shared/book';
-type View = 'catalog' | 'detail' | 'shelf';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [CatalogView, DetailView, ShelfView],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
-  readonly view = signal<View>('catalog');
-  readonly selectedBook = signal<Book | undefined>(undefined);
-
-  openBook(book: Book): void {
-    this.selectedBook.set(book);
-    this.view.set('detail');
-  }
-}
+export class App {}

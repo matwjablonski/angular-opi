@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormField, form, submit, validate } from '@angular/forms/signals';
 import { ShelfStore, type Status } from '../shelf/shelf-store';
 import type { Book } from '../shared/book';
@@ -50,13 +50,17 @@ export class DetailView {
     });
   });
 
-  ngOnChanges(): void {
-    const book = this.book();
-    const saved = book && this.#shelf.items()[book.id];
-    this.planForm().reset({
-      status: saved?.status ?? 'planned',
-      startedOn: saved?.startedOn ?? '',
-      targetOn: saved?.targetOn ?? '',
+  constructor() {
+    effect(() => {
+      const book = this.book();
+      untracked(() => {
+        const saved = book ? this.#shelf.items()[book.id] : undefined;
+        this.planForm().reset({
+          status: saved?.status ?? 'planned',
+          startedOn: saved?.startedOn ?? '',
+          targetOn: saved?.targetOn ?? '',
+        });
+      });
     });
   }
 
