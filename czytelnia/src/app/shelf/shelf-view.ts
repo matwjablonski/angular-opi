@@ -1,10 +1,26 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { BOOKS_REPOSITORY } from '../data/books-repository';
+import { ShelfStore } from './shelf-store';
 
 @Component({
   selector: 'app-shelf-view',
   template: `
     <h2>Moja półka</h2>
-    <p>Tu pojawią się książki po wykonaniu zadań o stanie.</p>
+    <ul>
+      @for (item of items(); track item.bookId) {
+        <li>{{ titles.get(item.bookId) ?? item.bookId }} — {{ item.status }}</li>
+      } @empty { <li>Półka jest pusta.</li> }
+    </ul>
+    <p>Do przeczytania: {{ counts().planned }} · Czytam: {{ counts().reading }} · Przeczytane: {{ counts().done }}</p>
   `,
 })
-export class ShelfView {}
+export class ShelfView {
+  readonly #shelf = inject(ShelfStore);
+  readonly titles = new Map(inject(BOOKS_REPOSITORY).list().map(book => [book.id, book.title]));
+  readonly items = computed(() => Object.values(this.#shelf.items()));
+  readonly counts = computed(() => {
+    const counts = { planned: 0, reading: 0, done: 0 };
+    for (const item of this.items()) counts[item.status]++;
+    return counts;
+  });
+}
