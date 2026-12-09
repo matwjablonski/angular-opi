@@ -14,7 +14,7 @@ export const dateRange: ValidatorFn = group => {
   imports: [ReactiveFormsModule],
   template: `
     @if (book(); as selected) {
-      <h2>{{ selected.title }}</h2>
+      <h2 id="page-title" tabindex="-1">{{ selected.title }}</h2>
       <p>{{ selected.author }} · {{ selected.year }}</p>
       <p>{{ selected.description }}</p>
       <form [formGroup]="form" (ngSubmit)="save(selected.id)">
@@ -33,7 +33,7 @@ export const dateRange: ValidatorFn = group => {
         <button type="submit">Zapisz plan</button>
       </form>
     } @else {
-      <h2>Nie znaleziono książki</h2>
+      <h2 id="page-title" tabindex="-1">Nie znaleziono książki</h2>
       <p>Wróć do katalogu i wybierz istniejący tytuł.</p>
     }
   `,

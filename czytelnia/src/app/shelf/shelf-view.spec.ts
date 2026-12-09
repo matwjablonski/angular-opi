@@ -15,6 +15,12 @@ describe('półka czytelnika', () => {
     const fixture = TestBed.createComponent(ShelfView);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
+    expect(element.textContent).not.toContain('Czytam: 1 · Przeczytane: 1');
+    const statsButton = [...element.querySelectorAll<HTMLButtonElement>('button')]
+      .find(button => button.textContent?.includes('Pokaż statystyki'));
+    expect(statsButton).toBeDefined();
+    statsButton!.click();
+    await fixture.whenStable();
     expect(element.textContent).toContain('Czytam: 1 · Przeczytane: 1');
 
     const button = element.querySelector<HTMLButtonElement>(

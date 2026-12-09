@@ -1,11 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { BOOKS_REPOSITORY } from '../data/books-repository';
+import { ShelfCounts } from './shelf-counts';
 import { ShelfStore } from './shelf-store';
 
 @Component({
   selector: 'app-shelf-view',
+  imports: [ShelfCounts],
   template: `
-    <h2>Moja półka</h2>
+    <h2 id="page-title" tabindex="-1">Moja półka</h2>
     <ul>
       @for (item of items(); track item.bookId) {
         @let title = titles.get(item.bookId) ?? item.bookId;
@@ -17,7 +19,11 @@ import { ShelfStore } from './shelf-store';
         </li>
       } @empty { <li>Półka jest pusta.</li> }
     </ul>
-    <p>Do przeczytania: {{ counts().planned }} · Czytam: {{ counts().reading }} · Przeczytane: {{ counts().done }}</p>
+    @defer (on interaction) {
+      <app-shelf-counts [counts]="counts()" />
+    } @placeholder {
+      <button type="button">Pokaż statystyki</button>
+    }
   `,
 })
 export class ShelfView {

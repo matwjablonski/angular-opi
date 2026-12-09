@@ -12,13 +12,13 @@ import { BOOKS_REPOSITORY } from '../data/books-repository';
   selector: 'app-catalog-view',
   imports: [BookCard],
   template: `
-    <h2>Katalog</h2>
+    <h2 id="page-title" tabindex="-1">Katalog</h2>
     <label>Fraza <input [value]="query()" (input)="setQuery($event.target.value)" /></label>
     @if (state().kind === 'loading') { <p role="status">Szukam…</p> }
     @else if (state().kind === 'error') { <p role="alert">Nie udało się wyszukać książek.</p> }
     @else { <p role="status">Liczba wyników: {{ displayed().length }}</p> }
     <ul [hidden]="state().kind === 'loading' || state().kind === 'error'">
-      @for (book of displayed(); track $index) {
+      @for (book of displayed(); track book.id) {
         <li>
           <app-book-card [book]="book" />
           <button type="button" (click)="selectedId.set(book.id)">Podgląd</button>
