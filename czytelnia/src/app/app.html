@@ -1,18 +1,10 @@
 <header>
   <h1>Czytelnia</h1>
   <nav aria-label="Główna nawigacja">
-    <button type="button" (click)="view.set('catalog')">Katalog</button>
-    <button type="button" (click)="view.set('shelf')">Moja półka</button>
+    <a routerLink="/books" routerLinkActive="active" ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }">Katalog</a>
+    <a routerLink="/shelf" routerLinkActive="active" ariaCurrentWhenActive="page">Moja półka</a>
   </nav>
 </header>
 
-<main>
-  @if (view() === 'catalog') {
-    <app-catalog-view (selected)="openBook($event)" />
-  } @else if (view() === 'detail') {
-    <button type="button" (click)="view.set('catalog')">Wróć do katalogu</button>
-    <app-detail-view [book]="selectedBook()" />
-  } @else {
-    <app-shelf-view />
-  }
-</main>
+<main><router-outlet /></main>

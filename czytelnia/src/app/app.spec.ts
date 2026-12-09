@@ -1,16 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
+import { BOOKS_REPOSITORY, SeedBooksRepository } from './data/books-repository';
 
-describe('Czytelnia starter', () => {
-  it('pokazuje książki i otwiera szczegóły', async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('app-catalog-view li').length).toBe(8);
-    fixture.nativeElement.querySelector('app-catalog-view li button').click();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-detail-view h2').textContent).toBe('Czysty kod');
+describe('Czytelnia', () => {
+  it('ładuje katalog i pustą półkę przez URL', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), { provide: BOOKS_REPOSITORY, useClass: SeedBooksRepository }],
+    });
+    const harness = await RouterTestingHarness.create('/books');
+    expect(harness.routeNativeElement?.querySelectorAll('li').length).toBe(8);
+    await harness.navigateByUrl('/books/b1');
+    expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe('Czysty kod');
+    await harness.navigateByUrl('/books/unknown');
+    expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe('Nie znaleziono książki');
+    await harness.navigateByUrl('/shelf');
+    expect(harness.routeNativeElement?.textContent).toContain('Półka jest pusta');
   });
 });
