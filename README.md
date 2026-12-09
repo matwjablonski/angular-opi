@@ -7,7 +7,6 @@ Witaj na szkoleniu! To repozytorium zawiera materiały uczestnika i projekt czyt
 - [`materials/workbook.pdf`](./materials/workbook.pdf) — zeszyt ćwiczeń i notatki;
 - [`materials/tasks/`](./materials/tasks/) — zadania bez rozwiązań;
 - [`materials/articles-to-read.md`](./materials/articles-to-read.md) — artykuły uzupełniane po szkoleniu;
-- [`materials/prompts.md`](./materials/prompts.md) — prompty uzupełniane po szkoleniu;
 - [`czytelnia/`](./czytelnia/) — projekt warsztatowy;
 - Po szkoleniu: `materials/presentation.pdf`.
 
